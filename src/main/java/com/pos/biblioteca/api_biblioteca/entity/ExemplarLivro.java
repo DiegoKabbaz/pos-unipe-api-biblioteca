@@ -1,33 +1,37 @@
-    package com.pos.biblioteca.api_biblioteca.entity;
+package com.pos.biblioteca.api_biblioteca.entity;
 
-    import com.pos.biblioteca.api_biblioteca.entity.enums.StatusConservacao;
-    import com.pos.biblioteca.api_biblioteca.entity.enums.StatusLivro;
-    import jakarta.persistence.*;
-    import lombok.Getter;
-    import lombok.NoArgsConstructor;
-    import lombok.Setter;
-    import java.util.UUID;
+import com.pos.biblioteca.api_biblioteca.enums.StatusConservacao;
+import com.pos.biblioteca.api_biblioteca.enums.StatusLivro;
+import jakarta.persistence.*;
+import java.util.UUID;
 
-    @Entity
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    public class ExemplarLivro {
+@Entity
+@Table(name = "exemplares_livro")
+public class ExemplarLivro {
 
-        @Id
-        @GeneratedValue(strategy = GenerationType.AUTO)
-        private UUID id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private UUID id;
 
-        @Enumerated(EnumType.STRING)
-        private StatusLivro statusLivro;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "livro_id", nullable = false)
+    private Livro livro;
 
-        @Enumerated(EnumType.STRING)
-        private StatusConservacao statusConservacao;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatusConservacao statusConservacao;
 
-        // ADICIONE ESTA RELAÇÃO
-        // Isto cria a ligação entre o Exemplar e o Livro no banco de dados.
-        @ManyToOne
-        @JoinColumn(name = "livro_id")
-        private Livro livro;
-    }
-    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatusLivro statusLivro;
+
+    // Getters e Setters
+    public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
+    public Livro getLivro() { return livro; }
+    public void setLivro(Livro livro) { this.livro = livro; }
+    public StatusConservacao getStatusConservacao() { return statusConservacao; }
+    public void setStatusConservacao(StatusConservacao statusConservacao) { this.statusConservacao = statusConservacao; }
+    public StatusLivro getStatusLivro() { return statusLivro; }
+    public void setStatusLivro(StatusLivro statusLivro) { this.statusLivro = statusLivro; }
+}
