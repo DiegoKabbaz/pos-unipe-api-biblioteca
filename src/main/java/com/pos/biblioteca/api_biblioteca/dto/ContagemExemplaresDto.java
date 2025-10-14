@@ -1,5 +1,17 @@
 package com.pos.biblioteca.api_biblioteca.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-public record ContagemExemplaresDto(long total, long disponiveis, long emprestados, long reservados) {
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class ContagemExemplaresDto {
+    private long total;
+    private long disponiveis;
+    private long emprestados;
+    private long reservados;
 }

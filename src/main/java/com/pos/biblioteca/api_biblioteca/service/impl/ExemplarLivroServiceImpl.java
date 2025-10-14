@@ -4,76 +4,69 @@ import com.pos.biblioteca.api_biblioteca.dto.ExemplarLivroRequestDto;
 import com.pos.biblioteca.api_biblioteca.dto.ExemplarLivroResponseDto;
 import com.pos.biblioteca.api_biblioteca.entity.ExemplarLivro;
 import com.pos.biblioteca.api_biblioteca.entity.Livro;
-import com.pos.biblioteca.api_biblioteca.entity.enums.StatusLivro;
+import com.pos.biblioteca.api_biblioteca.exception.RecursoNaoEncontradoException;
 import com.pos.biblioteca.api_biblioteca.repository.ExemplarLivroRepository;
 import com.pos.biblioteca.api_biblioteca.repository.LivroRepository;
 import com.pos.biblioteca.api_biblioteca.service.ExemplarLivroService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class ExemplarLivroServiceImpl implements ExemplarLivroService {
 
     private final ExemplarLivroRepository exemplarLivroRepository;
     private final LivroRepository livroRepository;
 
-    @Override
-    public ExemplarLivroResponseDto criarExemplar(ExemplarLivroRequestDto exemplarDto) {
-        
-        Livro livro = livroRepository.findById(exemplarDto.livroId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Livro não encontrado para criar o exemplar."));
-
-        
-        ExemplarLivro exemplar = new ExemplarLivro();
-
-        
-        exemplar.setLivro(livro);
-
-        
-        exemplar.setStatusConservacao(exemplarDto.statusConservacao());
-        
-        
-        exemplar.setStatusLivro(StatusLivro.DISPONIVEL);
-
-        
-        ExemplarLivro exemplarSalvo = exemplarLivroRepository.save(exemplar);
-
-    
-        return mapearParaResponseDto(exemplarSalvo);
+    public ExemplarLivroServiceImpl(ExemplarLivroRepository exemplarLivroRepository, LivroRepository livroRepository) {
+        this.exemplarLivroRepository = exemplarLivroRepository;
+        this.livroRepository = livroRepository;
     }
 
     @Override
-    public List<ExemplarLivroResponseDto> listarExemplaresPorLivro(UUID livroId) {
-        if (!livroRepository.existsById(livroId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Livro não encontrado.");
-        }
-        return exemplarLivroRepository.findByLivroId(livroId).stream()
-                .map(this::mapearParaResponseDto)
+    public ExemplarLivroResponseDto criarExemplar(ExemplarLivroRequestDto requestDto) {
+        Livro livro = livroRepository.findById(requestDto.getLivroId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Livro com ID " + requestDto.getLivroId() + " não encontrado."));
+
+        ExemplarLivro exemplar = new ExemplarLivro();
+        BeanUtils.copyProperties(requestDto, exemplar);
+        exemplar.setLivro(livro);
+
+        ExemplarLivro exemplarSalvo = exemplarLivroRepository.save(exemplar);
+        return toResponseDto(exemplarSalvo);
+    }
+
+    @Override
+    public List<ExemplarLivroResponseDto> listarTodos() {
+        return exemplarLivroRepository.findAll().stream()
+                .map(this::toResponseDto)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public void removerExemplar(UUID id) {
+    public ExemplarLivroResponseDto buscarPorId(UUID id) {
+        ExemplarLivro exemplar = exemplarLivroRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Exemplar com ID " + id + " não encontrado."));
+        return toResponseDto(exemplar);
+    }
+
+    @Override
+    public void deletar(UUID id) {
         if (!exemplarLivroRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Exemplar não encontrado.");
+            throw new RecursoNaoEncontradoException("Exemplar com ID " + id + " não encontrado para exclusão.");
         }
         exemplarLivroRepository.deleteById(id);
     }
 
-    
-    private ExemplarLivroResponseDto mapearParaResponseDto(ExemplarLivro exemplar) {
-        return new ExemplarLivroResponseDto(
-                exemplar.getId(),
-                exemplar.getStatusLivro(),
-                exemplar.getStatusConservacao()
-        );
+    private ExemplarLivroResponseDto toResponseDto(ExemplarLivro exemplar) {
+        ExemplarLivroResponseDto responseDto = new ExemplarLivroResponseDto();
+        BeanUtils.copyProperties(exemplar, responseDto);
+        if (exemplar.getLivro() != null) {
+            responseDto.setLivroId(exemplar.getLivro().getId());
+        }
+        return responseDto;
     }
 }
-

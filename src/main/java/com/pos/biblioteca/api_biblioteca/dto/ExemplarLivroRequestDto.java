@@ -1,10 +1,15 @@
 package com.pos.biblioteca.api_biblioteca.dto;
 
-import com.pos.biblioteca.api_biblioteca.entity.enums.StatusConservacao;
+import com.pos.biblioteca.api_biblioteca.enums.StatusConservacao;
+import com.pos.biblioteca.api_biblioteca.enums.StatusLivro;
+import lombok.Getter;
+import lombok.Setter;
 import java.util.UUID;
 
-
-public record ExemplarLivroRequestDto(
-        UUID livroId,
-        StatusConservacao statusConservacao
-) {}
+@Getter
+@Setter
+public class ExemplarLivroRequestDto {
+    private UUID livroId;
+    private StatusLivro statusLivro;
+    private StatusConservacao statusConservacao;
+}

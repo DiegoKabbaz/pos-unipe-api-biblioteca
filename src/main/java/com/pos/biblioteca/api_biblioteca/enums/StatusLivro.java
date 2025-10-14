@@ -1,4 +1,4 @@
-package com.pos.biblioteca.api_biblioteca.entity.enums;
+package com.pos.biblioteca.api_biblioteca.enums;
  
 
 public enum StatusLivro {
