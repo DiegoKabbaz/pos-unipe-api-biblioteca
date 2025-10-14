@@ -1,72 +1,73 @@
-📖 API REST para Gestão de Biblioteca
-Sobre o Projeto
-Este projeto é uma API REST completa para gerenciamento de uma biblioteca, desenvolvida como avaliação da disciplina de Programação Back-End II do curso de Pós-Graduação em Desenvolvimento Web Full Stack da UNIPÊ.
+API de Biblioteca (api-biblioteca)
+API RESTful para o gerenciamento de um sistema de biblioteca, permitindo o cadastro de livros, autores, usuários e a gestão de empréstimos.
 
-A API atende a todos os requisitos funcionais solicitados, permitindo operações de CRUD para Livros, Autores e seus respectivos Exemplares, além de funcionalidades de busca e contagem.
+Este projeto foi desenvolvido como parte da Pós-Graduação em Desenvolvimento Web Full Stack na disciplina de Programação Back-End II.
 
 🚀 Tecnologias Utilizadas
-Java 17: Versão da linguagem principal.
+Java 17
 
-Spring Boot 3.3.4: Framework para construção da API.
+Spring Boot (v3.3.4)
 
-Spring Data JPA: Camada de persistência de dados.
+Spring Data JPA (Hibernate)
 
-Maven: Gerenciador de dependências e build do projeto.
+Banco de Dados H2 (Em memória)
 
-Banco de Dados H2: Banco de dados em memória, ideal para desenvolvimento e testes rápidos.
+Maven (Gerenciador de dependências)
 
-Lombok: Biblioteca para otimização de código boilerplate.
+Lombok (Para redução de código boilerplate)
 
-⚙️ Como Executar
-Siga os passos abaixo para executar o projeto localmente.
+Springdoc-openapi (Swagger) (Para documentação da API)
 
-Pré-requisitos
-Java 17 (ou superior) instalado e configurado no JAVA_HOME.
+SLF4J & Logback (Para sistema de logs)
 
-Apache Maven instalado e configurado.
+✨ Funcionalidades Implementadas
+O projeto atende a todos os requisitos funcionais solicitados:
 
-Passos para Execução
-Clone o Repositório:
+[✔] Operações de CRUD (Cadastrar, Remover, Alterar e Listar) para Autores e Livros.
 
-git clone [https://github.com/DiegoKabbaz/pos-unipe-api-biblioteca.git](https://github.com/DiegoKabbaz/pos-unipe-api-biblioteca.git)
+[✔] Operações de CRUD para UsuarioBiblioteca.
+
+[✔] Gestão de Emprestimo (Cadastro e Listagem).
+
+[✔] Busca de empréstimos por intervalo de data (dataHoraEmprestimo) via query string.
+
+[✔] Regra de negócio para permitir o empréstimo apenas de exemplares com status DISPONIVEL.
+
+[✔] Tratamento de exceções centralizado utilizando @ControllerAdvice.
+
+[✔] Documentação de todos os controllers e endpoints com Swagger (Springdoc).
+
+[✔] Sistema de logs de erro que salva as falhas em um arquivo (logs/error.log) utilizando SLF4J e Logback.
+
+🏃‍♂️ Como Executar o Projeto Localmente
+Clone o repositório:
+
+Bash
+
+git clone [COLE A URL DO SEU REPOSITÓRIO NO GITHUB AQUI]
+Navegue até a pasta do projeto:
+
+Bash
+
 cd api-biblioteca
+Compile e construa o projeto com o Maven:
+(Isso irá baixar todas as dependências)
 
-Compile e Execute o Projeto:
-No terminal, a partir da pasta raiz do projeto, execute o comando Maven:
+Bash
 
-./mvnw spring-boot:run
+mvn clean install
+Execute a aplicação:
 
-Acesso à API:
-A aplicação estará disponível em http://localhost:8080.
+Bash
 
-Endpoints da API
-A coleção completa de endpoints pode ser testada utilizando ferramentas como Postman ou Insomnia.
+mvn spring-boot:run
+(Ou execute a classe ApiBibliotecaApplication.java diretamente na sua IDE)
 
-Autores (/api/autores)
-POST /api/autores: Cria um novo autor.
+A aplicação estará rodando em http://localhost:8080.
 
-GET /api/autores: Lista todos os autores.
+📚 Documentação da API (Endpoints)
+Após iniciar a aplicação, a documentação completa da API, gerada pelo Swagger, estará disponível interativamente no seu navegador.
 
-DELETE /api/autores/{id}: Remove um autor por ID.
+Acesse a URL abaixo para visualizar e testar todos os endpoints:
 
-Livros (/api/livros)
-POST /api/livros: Cria um novo livro.
-
-GET /api/livros: Lista todos os livros.
-
-GET /api/livros?titulo={nome}: Busca livros por parte do título (case-insensitive).
-
-GET /api/livros/{id}: Obtém um livro por ID.
-
-PUT /api/livros/{id}: Altera um livro por ID.
-
-DELETE /api/livros/{id}: Remove um livro por ID.
-
-GET /api/livros/{id}/exemplares/contagem: Retorna a contagem de exemplares de um livro.
-
-Exemplares (/api/exemplares)
-POST /api/exemplares: Adiciona um novo exemplar a um livro.
-
-GET /api/exemplares/livro/{livroId}: Lista todos os exemplares de um livro específico.
-
-DELETE /api/exemplares/{id}: Remove um exemplar por ID.
+http://localhost:8080/swagger-ui/index.html
